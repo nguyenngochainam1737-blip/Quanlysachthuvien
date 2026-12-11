@@ -1,0 +1,100 @@
+import java.util.ArrayList;
+import java.util.List;
+
+// YÊU CẦU 1
+// Tạo interface IThanhtien khai báo phương thức tính thành tiền
+interface IThanhtien {
+    public double tinhThanhTien();
+}
+
+//  YÊU CẦU 2
+// Lớp trừu tượng Sach hiện thực interface IThanhtien
+abstract class Sach implements IThanhtien {
+    protected String maSach;
+    protected String tenSach;
+    protected double donGia;
+    protected int soLuong;
+
+    public Sach(String maSach, String tenSach, double donGia, int soLuong) {
+        this.maSach = maSach;
+        this.tenSach = tenSach;
+        this.donGia = donGia;
+        this.soLuong = soLuong;
+    }
+
+    public String getTenSach() {
+        return tenSach;
+    }
+
+    // Vì Sach là lớp trừu tượng nên có thể để các lớp con tự cài đặt tinhThanhTien()
+    @Override
+    public abstract double tinhThanhTien();
+}
+
+// Lớp Sách giáo khoa kế thừa lớp Sach
+class SachGiaoKhoa extends Sach {
+    private boolean laSachMoi; // true: sách mới, false: sách cũ
+
+    public SachGiaoKhoa(String maSach, String tenSach, double donGia, int soLuong, boolean laSachMoi) {
+        super(maSach, tenSach, donGia, soLuong);
+        this.laSachMoi = laSachMoi;
+    }
+
+    @Override
+    public double tinhThanhTien() {
+        // Ví dụ: sách mới tính 100%, sách cũ giảm còn 50%
+        if (laSachMoi) {
+            return soLuong * donGia;
+        } else {
+            return soLuong * donGia * 0.5;
+        }
+    }
+}
+
+// Lớp Sách tham khảo kế thừa lớp Sach
+class SachThamKhao extends Sach {
+    private double thue; // Tiền thuế hoặc phụ phí
+
+    public SachThamKhao(String maSach, String tenSach, double donGia, int soLuong, double thue) {
+        super(maSach, tenSach, donGia, soLuong);
+        this.thue = thue;
+    }
+
+    @Override
+    public double tinhThanhTien() {
+        // Ví dụ: thành tiền = số lượng * đơn giá + thuế
+        return soLuong * donGia + thue;
+    }
+}
+
+//  YÊU CẦU 3 
+// Lớp ThuVien quản lý danh sách sách và tính tổng tiền
+class ThuVien {
+    private List<Sach> danhSachSach = new ArrayList<>();
+
+    public void themSach(Sach sach) {
+        danhSachSach.add(sach);
+    }
+
+    public double tinhTongTienTatCaSach() {
+        double tongTien = 0;
+        for (Sach s : danhSachSach) {
+            // Tính đa hình: gọi đúng phương thức tinhThanhTien() của từng loại sách
+            tongTien += s.tinhThanhTien();
+        }
+        return tongTien;
+    }
+}
+
+// Chương trình kiểm thử
+public class Main {
+    public static void main(String[] args) {
+        ThuVien thuVien = new ThuVien();
+
+        thuVien.themSach(new SachGiaoKhoa("SGK01", "Toán 12", 25000, 10, true));
+        thuVien.themSach(new SachGiaoKhoa("SGK02", "Vật Lý 12", 20000, 5, false));
+        thuVien.themSach(new SachThamKhao("STK01", "Lập trình Java", 120000, 3, 15000));
+
+        System.out.println("Tổng tiền tất cả sách trong thư viện: " + thuVien.tinhTongTienTatCaSach());
+    }
+}

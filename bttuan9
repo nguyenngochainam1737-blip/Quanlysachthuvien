@@ -1,0 +1,226 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Lop cha: Sach
+abstract class Sach {
+    protected String maSach;
+    protected String ngayNhap; // Dinh dang: dd/MM/yyyy
+    protected double donGia;
+    protected int soLuong;
+    protected String nhaXuatBan;
+
+    public Sach() {
+    }
+
+    public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
+        this.maSach = maSach;
+        this.ngayNhap = ngayNhap;
+        this.donGia = donGia;
+        this.soLuong = soLuong;
+        this.nhaXuatBan = nhaXuatBan;
+    }
+
+    public String getMaSach() {
+        return maSach;
+    }
+
+    public double getDonGia() {
+        return donGia;
+    }
+
+    public String getNhaXuatBan() {
+        return nhaXuatBan;
+    }
+
+    public void nhapThongTin(Scanner sc) {
+        System.out.print("Nhap ma sach: ");
+        maSach = sc.nextLine().trim();
+
+        System.out.print("Nhap ngay nhap (ngay/thang/nam): ");
+        ngayNhap = sc.nextLine().trim();
+
+        System.out.print("Nhap don gia: ");
+        donGia = Double.parseDouble(sc.nextLine().trim());
+
+        System.out.print("Nhap so luong: ");
+        soLuong = Integer.parseInt(sc.nextLine().trim());
+
+        System.out.print("Nhap nha xuat ban: ");
+        nhaXuatBan = sc.nextLine().trim();
+    }
+
+    public abstract double tinhThanhTien();
+
+    public void xuatThongTin() {
+        System.out.printf("Ma: %s | Ngay nhap: %s | Don gia: %.2f | SL: %d | NXB: %s",
+                maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+    }
+}
+
+// Lop con 1: SachGiaoKhoa
+class SachGiaoKhoa extends Sach {
+    private String tinhTrang; // "moi" hoac "cu"
+
+    public SachGiaoKhoa() {
+    }
+
+    public SachGiaoKhoa(String maSach, String ngayNhap, double donGia, int soLuong,
+                        String nhaXuatBan, String tinhTrang) {
+        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+        this.tinhTrang = tinhTrang;
+    }
+
+    public String getTinhTrang() {
+        return tinhTrang;
+    }
+
+    @Override
+    public void nhapThongTin(Scanner sc) {
+        super.nhapThongTin(sc);
+        while (true) {
+            System.out.print("Nhap tinh trang (moi / cu): ");
+            String tt = sc.nextLine().trim().toLowerCase();
+            if (tt.equals("moi") || tt.equals("mới")) {
+                tinhTrang = "moi";
+                break;
+            } else if (tt.equals("cu") || tt.equals("cũ")) {
+                tinhTrang = "cu";
+                break;
+            } else {
+                System.out.println("Chi nhap 'moi' hoac 'cu'. Vui long nhap lai!");
+            }
+        }
+    }
+
+    @Override
+    public double tinhThanhTien() {
+        if ("moi".equalsIgnoreCase(tinhTrang)) {
+            return soLuong * donGia;
+        }
+        return soLuong * donGia * 0.5;
+    }
+
+    @Override
+    public void xuatThongTin() {
+        System.out.print("[SGK] ");
+        super.xuatThongTin();
+        System.out.printf(" | Tinh trang: %s | Thanh tien: %.2f%n", tinhTrang, tinhThanhTien());
+    }
+}
+
+// Lop con 2: SachThamKhao
+class SachThamKhao extends Sach {
+    private double thue;
+
+    public SachThamKhao() {
+    }
+
+    public SachThamKhao(String maSach, String ngayNhap, double donGia, int soLuong,
+                        String nhaXuatBan, double thue) {
+        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+        this.thue = thue;
+    }
+
+    @Override
+    public void nhapThongTin(Scanner sc) {
+        super.nhapThongTin(sc);
+        System.out.print("Nhap tien thue: ");
+        thue = Double.parseDouble(sc.nextLine().trim());
+    }
+
+    @Override
+    public double tinhThanhTien() {
+        return soLuong * donGia + thue;
+    }
+
+    @Override
+    public void xuatThongTin() {
+        System.out.print("[STK] ");
+        super.xuatThongTin();
+        System.out.printf(" | Thue: %.2f | Thanh tien: %.2f%n", thue, tinhThanhTien());
+    }
+}
+
+// Chuong trinh chinh
+public class QuanLySach {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList<Sach> danhSach = new ArrayList<>();
+
+        System.out.print("Nhap so luong sach can them: ");
+        int n = Integer.parseInt(sc.nextLine().trim());
+
+        // 1. Nhap danh sach cac loai sach
+        for (int i = 0; i < n; i++) {
+            System.out.println("\n--- Nhap sach thu " + (i + 1) + " ---");
+            System.out.println("1. Sach giao khoa");
+            System.out.println("2. Sach tham khao");
+            System.out.print("Chon loai sach (1 hoac 2): ");
+            int loai = Integer.parseInt(sc.nextLine().trim());
+
+            Sach s;
+            if (loai == 1) {
+                s = new SachGiaoKhoa();
+            } else {
+                s = new SachThamKhao();
+            }
+            s.nhapThongTin(sc);
+            danhSach.add(s);
+        }
+
+        // 2. Xuat danh sach cac loai sach
+        System.out.println("\n=== DANH SACH CAC LOAI SACH ===");
+        for (Sach s : danhSach) {
+            s.xuatThongTin();
+        }
+
+        // 3. Tinh tong thanh tien cho tung loai
+        double tongTienSGK = 0;
+        double tongTienSTK = 0;
+        double tongDonGiaSTK = 0;
+        int demSTK = 0;
+
+        for (Sach s : danhSach) {
+            if (s instanceof SachGiaoKhoa) {
+                tongTienSGK += s.tinhThanhTien();
+            } else if (s instanceof SachThamKhao) {
+                tongTienSTK += s.tinhThanhTien();
+                tongDonGiaSTK += s.getDonGia();
+                demSTK++;
+            }
+        }
+
+        System.out.println("\n=== TONG THANH TIEN TUNG LOAI ===");
+        System.out.printf("Tong thanh tien Sach giao khoa: %.2f%n", tongTienSGK);
+        System.out.printf("Tong thanh tien Sach tham khao: %.2f%n", tongTienSTK);
+
+        // 4. Tinh trung binh cong don gia cua sach tham khao
+        System.out.println("\n=== TRUNG BINH CONG DON GIA SACH THAM KHAO ===");
+        if (demSTK > 0) {
+            System.out.printf("Trung binh don gia sach tham khao: %.2f%n", tongDonGiaSTK / demSTK);
+        } else {
+            System.out.println("Khong co sach tham khao nao trong danh sach.");
+        }
+
+        // 5. Xuat ra cac sach giao khoa cua nha xuat ban X
+        System.out.print("\nNhap ten nha xuat ban X can tim (cho Sach giao khoa): ");
+        String nxbX = sc.nextLine().trim();
+
+        System.out.println("=== SACH GIAO KHOACUA NXB '" + nxbX + "' ===");
+        boolean timThay = false;
+        for (Sach s : danhSach) {
+            if (s instanceof SachGiaoKhoa) {
+                SachGiaoKhoa sgk = (SachGiaoKhoa) s;
+                if (sgk.getNhaXuatBan().equalsIgnoreCase(nxbX)) {
+                    sgk.xuatThongTin();
+                    timThay = true;
+                }
+            }
+        }
+        if (!timThay) {
+            System.out.println("Khong tim thay sach giao khoa nao cua NXB " + nxbX);
+        }
+
+        sc.close();
+    }
+}
